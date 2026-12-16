@@ -48,13 +48,19 @@ commands:
       - restore_cache:
           name: Restore rbenv cache
           keys:
-            - rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}-{% raw %}{{ checksum ".circleci/config.yml" }}{% endraw %}- # yamllint disable-line rule:line-length
-            - rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}- # yamllint disable-line rule:line-length
-            - rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-
-            - rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-
-            - rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-
-            - rbenv-v5-
-            - rbenv-
+            - rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}-{% raw %}{{ checksum ".circleci/config.yml" }}{% endraw %}- # yamllint disable-line rule:line-length
+            - rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}- # yamllint disable-line rule:line-length
+            - rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-
+            - rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-
+            - rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-
+            - rbenv-v6-
+      - restore_cache:
+          # Only an exact match: a marker from another Gemfile.lock would
+          # make make skip bundle install over gems a fallback rbenv
+          # cache restored for that other lockfile.
+          name: Restore bundle install marker
+          keys:
+            - gemfile-lock-installed-v1-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum ".ruby-version" }}{% endraw %} # yamllint disable-line rule:line-length
       - restore_cache:
           # NOTE: bump the ruby-types-vN- prefix when YARD_OPTS changes in
           # the Makefile (see the comment there for why).
@@ -95,10 +101,14 @@ commands:
             - "/home/circleci/.cache/pip/wheels"
             - "/home/circleci/.pyenv"
       - save_cache:
-          name: 'Save rbenv cache'
-          key: rbenv-v5-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}-{% raw %}{{ checksum ".circleci/config.yml" }}{% endraw %}-{% raw %}{{ checksum ".ruby-version" }}{% endraw %} # yamllint disable-line rule:line-length
+          name: 'Save bundle install marker'
+          key: gemfile-lock-installed-v1-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum ".ruby-version" }}{% endraw %} # yamllint disable-line rule:line-length
           paths:
             - "Gemfile.lock.installed"
+      - save_cache:
+          name: 'Save rbenv cache'
+          key: rbenv-v6-{% raw %}{{ checksum {% endraw %}"{{cookiecutter.project_slug}}.gemspec" {% raw %}}}{% endraw %}-{% raw %}{{ checksum "Gemfile" }}{% endraw %}-{% raw %}{{ checksum "Gemfile.lock" }}{% endraw %}-{% raw %}{{ checksum "Makefile" }}{% endraw %}-{% raw %}{{ checksum ".circleci/config.yml" }}{% endraw %}-{% raw %}{{ checksum ".ruby-version" }}{% endraw %} # yamllint disable-line rule:line-length
+          paths:
             - 'vendor/.keep'
             - "vendor/bundle"
             - "/home/circleci/.rbenv"
