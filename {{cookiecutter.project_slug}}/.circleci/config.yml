@@ -283,6 +283,21 @@ jobs:
     docker:
       - image: cimg/base:current
     steps:
+      - checkout
+      - run:
+          name: Leave the release to a newer commit on the branch
+          command: |
+            git fetch origin "refs/heads/${CIRCLE_BRANCH:?}"
+            # Each first-parent commit since this one without a skip
+            # tag, such as pushed regenerated types, started a pipeline,
+            # which releases this commit too.
+            if git merge-base --is-ancestor "${CIRCLE_SHA1:?}" FETCH_HEAD &&
+               [ -n "$(git rev-list --first-parent -i -F --invert-grep \
+                         --grep='[skip ci]' --grep='[ci skip]' \
+                         "${CIRCLE_SHA1:?}..FETCH_HEAD")" ]
+            then
+              circleci-agent step halt
+            fi
       - set_up_environment
       - run_with_languages:
           label: Make RubyGems release
